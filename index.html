@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Join a Ludopoly room</title>
-<meta property="og:title" content="You're invited to a game of Ludopoly!">
+<title>Join a Ludo Tycoon room</title>
+<meta property="og:title" content="You're invited to a game of Ludo Tycoon!">
 <meta property="og:description" content="Tap to join the room.">
 <style>
   :root { color-scheme: light; }
@@ -24,17 +24,17 @@
 <body>
   <div id="invite" class="hidden">
     <h1>You're invited!</h1>
-    <p>Join the Ludopoly room</p>
+    <p>Join the Ludo Tycoon room</p>
     <div class="code" id="code"></div>
-    <a class="btn" id="open" href="#">Open in Ludopoly</a>
+    <a class="btn" id="open" href="#">Open in Ludo Tycoon</a>
     <div id="stores">
       <a class="btn alt" id="play" href="#">Get it on Google Play</a>
       <a class="btn alt" id="appstore" href="#">Download on the App Store</a>
     </div>
-    <p class="small">Didn't open? Start Ludopoly, tap <b>Play &rarr; Online</b> and enter the code above.</p>
+    <p class="small">Didn't open? Start Ludo Tycoon, tap <b>Play &rarr; Online</b> and enter the code above.</p>
   </div>
   <div id="missing" class="hidden">
-    <h1>Ludopoly</h1>
+    <h1>Ludo Tycoon</h1>
     <p>This invite link is incomplete. Ask your friend to send it again.</p>
   </div>
 
@@ -72,11 +72,11 @@
     var path = "join/" + code + extraQuery();
     // Android: an intent link opens the game, or the Play Store when it isn't installed. iOS: the game's own scheme.
     var appLink = isAndroid
-      ? "intent://" + path + "#Intent;scheme=ludopoly;package=" + ANDROID_PACKAGE +
+      ? "intent://" + path + "#Intent;scheme=ludotycoon;package=" + ANDROID_PACKAGE +
         ";S.browser_fallback_url=" + encodeURIComponent(PLAY_URL) + ";end"
-      : "ludopoly://" + path;
+      : "ludotycoon://" + path;
 
-    document.title = "Join room " + code + " - Ludopoly";
+    document.title = "Join room " + code + " - Ludo Tycoon";
     document.getElementById("code").textContent = code;
     document.getElementById("open").href = appLink;
     document.getElementById("play").href = PLAY_URL;
