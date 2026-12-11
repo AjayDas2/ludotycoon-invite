@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join a Ludopoly room</title>
+<meta property="og:title" content="You're invited to a game of Ludopoly!">
+<meta property="og:description" content="Tap to join the room.">
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0E7FF2; color: #fff;
+         text-align: center; padding: 48px 20px; }
+  h1 { margin: 0 0 8px; font-size: 30px; }
+  p { opacity: .92; margin: 6px 0; }
+  .small { font-size: 14px; margin-top: 28px; }
+  .code { display: inline-block; margin: 16px 0 24px; padding: 12px 28px; border-radius: 14px; background: #0F3373;
+          font: 800 40px/1 system-ui, sans-serif; letter-spacing: 8px; }
+  .btn { display: block; max-width: 320px; margin: 12px auto; padding: 16px; border-radius: 14px; background: #2EB854;
+         color: #fff; font-weight: 800; font-size: 20px; text-decoration: none; border: 0; cursor: pointer; width: 100%; }
+  .btn.alt { background: #FFB81A; color: #0F3373; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div id="invite" class="hidden">
+    <h1>You're invited!</h1>
+    <p>Join the Ludopoly room</p>
+    <div class="code" id="code"></div>
+    <a class="btn" id="open" href="#">Open in Ludopoly</a>
+    <div id="stores">
+      <a class="btn alt" id="play" href="#">Get it on Google Play</a>
+      <a class="btn alt" id="appstore" href="#">Download on the App Store</a>
+    </div>
+    <p class="small">Didn't open? Start Ludopoly, tap <b>Play &rarr; Online</b> and enter the code above.</p>
+  </div>
+  <div id="missing" class="hidden">
+    <h1>Ludopoly</h1>
+    <p>This invite link is incomplete. Ask your friend to send it again.</p>
+  </div>
+
+<script>
+  // ---- Settings: fill these in -------------------------------------------------------------------------------
+  var ANDROID_PACKAGE = "com.neelamediatech.ludopoly";
+  var PLAY_URL = "https://play.google.com/store/apps/details?id=" + ANDROID_PACKAGE;
+  var APP_STORE_URL = ""; // e.g. https://apps.apple.com/app/id1234567890 (empty: the App Store button is hidden)
+  // ------------------------------------------------------------------------------------------------------------
+
+  // The code comes from the address: .../join/ABCDE (or ?code=ABCDE). Codes are 5-12 letters and digits.
+  function readCode() {
+    var m = location.pathname.match(/\/join\/([A-Za-z0-9]{5,12})\/?$/);
+    if (m) return m[1].toUpperCase();
+    var q = new URLSearchParams(location.search).get("code");
+    return q && /^[A-Za-z0-9]{5,12}$/.test(q) ? q.toUpperCase() : null;
+  }
+
+  // A LAN or custom-server invite carries ?h=host&p=port: pass it on, but only safe characters.
+  function extraQuery() {
+    var params = new URLSearchParams(location.search), out = [];
+    var h = params.get("h"), p = params.get("p");
+    if (h && /^[A-Za-z0-9.\-:\[\]]{1,100}$/.test(h)) out.push("h=" + encodeURIComponent(h));
+    if (p && /^\d{1,5}$/.test(p)) out.push("p=" + p);
+    return out.length ? "?" + out.join("&") : "";
+  }
+
+  var code = readCode();
+  if (!code) {
+    document.getElementById("missing").classList.remove("hidden");
+  } else {
+    var ua = navigator.userAgent || "";
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var path = "join/" + code + extraQuery();
+    // Android: an intent link opens the game, or the Play Store when it isn't installed. iOS: the game's own scheme.
+    var appLink = isAndroid
+      ? "intent://" + path + "#Intent;scheme=ludopoly;package=" + ANDROID_PACKAGE +
+        ";S.browser_fallback_url=" + encodeURIComponent(PLAY_URL) + ";end"
+      : "ludopoly://" + path;
+
+    document.title = "Join room " + code + " - Ludopoly";
+    document.getElementById("code").textContent = code;
+    document.getElementById("open").href = appLink;
+    document.getElementById("play").href = PLAY_URL;
+    var appStore = document.getElementById("appstore");
+    if (APP_STORE_URL) appStore.href = APP_STORE_URL; else appStore.classList.add("hidden");
+    if (isAndroid) appStore.classList.add("hidden");
+    if (isIOS) document.getElementById("play").classList.add("hidden");
+    document.getElementById("invite").classList.remove("hidden");
+
+    // Android: open the game straight away (the intent link falls back to the Play Store by itself). iOS waits for a tap
+    // on Open: Safari shows an "address is invalid" error when the game isn't installed, so it isn't tried unasked.
+    if (isAndroid) setTimeout(function () { location.href = appLink; }, 300);
+  }
+</script>
+</body>
+</html>
